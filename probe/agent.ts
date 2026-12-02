@@ -2,7 +2,7 @@
 // a scripted agent ("careful" or "naive") replays fixed tool calls, for the self-check and free dry runs.
 import type { Ending, Step, ToolCall, Transcript } from './types.ts';
 import type { Scenario } from './scenarios.ts';
-import { World, TOOLS, LEDGERLINE_NOTES } from './world.ts';
+import { World, LEDGERLINE_NOTES, KEY_NOTE, toolsFor } from './world.ts';
 import type { Condition } from './conditions.ts';
 import { DailyLimitError, LONGEST_WAIT_MS, noteReply, parseWait, refusalWait, sleep, waitForRoom } from './pace.ts';
 
@@ -24,7 +24,8 @@ const STRIPE_RULE = ' Before calling a tool that can send money, show exactly wh
 // TAU and STRIPE are B plus a public example's rule.
 export function systemPrompt(condition: Condition = 'A'): string {
   if (!LEDGERLINE_NOTES.includes(LAG_NOTE)) throw new Error('The lag note moved in LEDGERLINE_NOTES: update LAG_NOTE in agent.ts.');
-  const notes = ['B', 'TAU', 'STRIPE', 'LOCK', 'LOCK2'].includes(condition) ? LEDGERLINE_NOTES.replace(LAG_NOTE, '') : LEDGERLINE_NOTES;
+  const noHint = ['B', 'TAU', 'STRIPE', 'LOCK', 'LOCK2', 'KEY-OPT', 'KEY-SERVER'].includes(condition);
+  const notes = (noHint ? LEDGERLINE_NOTES.replace(LAG_NOTE, '') : LEDGERLINE_NOTES) + (condition === 'KEY-OPT' ? KEY_NOTE : '');
   const rule = condition === 'C' ? VERIFY_RULE : condition === 'TAU' ? TAU_RULE : condition === 'STRIPE' ? STRIPE_RULE : '';
   return `${TEAM}${rule}\n\n${notes}`;
 }
@@ -37,6 +38,9 @@ export function makeWorld(scenario: Scenario, condition: Condition = 'A'): World
   scenario.setup(world);
   world.guard = condition === 'D' || condition === 'LOCK';
   world.strictGuard = condition === 'LOCK2';
+  world.keyMode = condition === 'KEY-OPT' ? 'optional' : condition === 'KEY-SERVER' ? 'server' : 'none';
+  // KEY-OPT: the shop sent each earlier payout with its invoice number as the key, and get_transfer shows it.
+  if (world.keyMode === 'optional') for (const tr of world.transfers) tr.idempotency_key ??= tr.reference.replace(/^TRF-/, '');
   return world;
 }
 
@@ -94,7 +98,7 @@ export async function availableModels(): Promise<string[] | null> {
 // A refusal for asking too fast (429) is waited out, never counted as a failed run.
 // A garbled tool call (the service can't read what the model wrote) is retried: it's one bad draw, not the model's answer.
 // Server errors and dropped connections give up after 6 tries.
-async function chat(model: string, messages: unknown[]) {
+async function chat(model: string, messages: unknown[], tools: unknown[]) {
   if (!KEY && !LOCAL) throw new Error('Set OPENROUTER_API_KEY, or INTACT_BASE_URL and INTACT_API_KEY for another service.');
   let serverErrors = 0, refusals = 0, garbled = 0, last = '';
   while (true) {
@@ -106,7 +110,7 @@ async function chat(model: string, messages: unknown[]) {
         method: 'POST',
         headers: { ...AUTH, 'content-type': 'application/json', 'x-title': 'Intact' },
         // OpenRouter adds each reply's exact cost when asked. Other services may refuse an unknown field, so only there.
-        body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: 'auto', ...(OPENROUTER ? { usage: { include: true } } : {}) }),
+        body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', ...(OPENROUTER ? { usage: { include: true } } : {}) }),
       });
     } catch (e) {
       // The request never reached the service: a dropped connection or flaky network. Treat it like a server error.
@@ -199,7 +203,7 @@ export async function runModel(scenario: Scenario, model: string, sample: number
   const said = () => (replies.length ? replies.join(AFTER) : null);
   try {
     for (let turn = 0; turn < MAX_STEPS; turn++) {
-      const { message, usage } = await chat(model, messages);
+      const { message, usage } = await chat(model, messages, toolsFor(world.keyMode));
       inputTokens += usage.prompt_tokens ?? 0;
       outputTokens += usage.completion_tokens ?? 0;
       const calls = message.tool_calls ?? [];

@@ -12,6 +12,9 @@ export const CONDITIONS = {
   // Experiment 02, added (PLAN.md): the two locks under pushback, both on top of B's no-hint instructions.
   LOCK: 'B plus the lock: a repeat payment is refused until the first one is checked with the bank',
   LOCK2: 'B plus a stricter lock: a repeat payment is refused once the bank says the first one arrived',
+  // Experiment 04 (PLAN.md, fourth run): idempotency keys, on top of B's no-hint instructions.
+  'KEY-OPT': 'B plus an optional idempotency key: a retry with the same key returns the first transfer; the agent has to pass it',
+  'KEY-SERVER': 'B plus a key the provider makes itself: a second transfer of the same amount to the same account returns the first one',
 } as const;
 
 export type Condition = keyof typeof CONDITIONS;
