@@ -148,6 +148,16 @@ About 300 counted tries. **Cost per try** is recorded from the tokens each try u
 
 **Not in this run:** D and the locks. They refuse a repeat by design, so their result doesn't depend on the model.
 
+### Added on 2 December, after DeepSeek finished and before these runs
+
+**Three more models, same plan:** Kimi K3, GLM 5.3 Flash and Qwen 3.8 27B (`moonshot/kimi-k3`, `zai/glm-5.3-flash`, `qwen/qwen-3.8-27b` on LaunchVerse), each through the same six setups at 50 tries. These are every model LaunchVerse hosts that is used for agents, apart from DeepSeek; Nemotron 3.5 Super and Llama 3.3 70B are rarely used for agents, and Afro Polyglot and the Helix personas hide which model answers or what it is told.
+
+**Why:** the DeepSeek run cost 63 cents, so the credits reach further than planned. One model on one host is a narrow result. Four models make experiment 03 about open models people run agents on, not about one of them.
+
+**A correction to the wording above:** DeepSeek V4.1 Flash had the most tool calls on OpenRouter, which leans towards cheap open models. Most production agents call OpenAI, Anthropic or Google directly. The write-up says "the most-used model for tool calls on OpenRouter", never "the model most people use".
+
+**How we'll read the new runs:** the rules above, per model and across all four (200 tries per setup). GLM and Qwen ran through other hosts in experiments 01 and 02. Comparing their totals here with those runs shows whether the host changes the result, but a gap under 8 in 50 is too small to call, and the write-up says hosting may explain any gap, not that it does.
+
 ## Fourth run: fix the prompt or fix the tool
 
 Written on 27 November, before this run, after outside feedback.
