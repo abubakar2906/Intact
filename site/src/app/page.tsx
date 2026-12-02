@@ -20,6 +20,9 @@ export default function Home() {
   const RULES = ['TAU', 'STRIPE', 'C'];
   const lock2 = push && pushData && push.setups.some((s) => s.id === 'LOCK2') ? phaseTotals(push, pushData, 'LOCK2') : null;
   const caveAll = push && pushData ? push.setups.filter((s) => RULES.includes(s.id)).map((s) => phaseTotals(push, pushData, s.id)!).reduce((a, p) => ({ cave: a.cave + p.cave, reached: a.reached + p.reached }), { cave: 0, reached: 0 }) : null;
+  const four = experiments.find((e) => e.slug === 'four-models');
+  const fourData = four ? getExperimentData(four.slug) : null;
+  const sum = (id: string) => fourData!.totals[id];
   const tries = experiments.reduce((n, e) => n + getExperimentData(e.slug).runCount, 0);
 
   return (
@@ -39,6 +42,15 @@ export default function Home() {
           <section className="lab-part" aria-labelledby="research">
             <div className="lab-row"><p className="lab-side">01 · Research</p><div><h2 id="research">What we’ve found so far.</h2></div></div>
             <div className="lab-cards">
+              {four && fourData && (
+                <Link href={`/experiments/${four.slug}`} className="lab-card">
+                  <span className="lab-k">Experiment {pad(four.number)} · {four.eyebrow}</span>
+                  <h3>{four.short}</h3>
+                  <p>Four open models, 50 tries each. With no hint, three paid twice about half the time. With one sentence, none did.</p>
+                  <div className="lab-mini"><span className="lab-f is-red">{sum('B').wrong}<small>of {sum('B').n} paid twice with no hint, {sum('C').wrong} of {sum('C').n} with one sentence</small></span></div>
+                  <span className="lab-go">Read experiment {pad(four.number)}</span>
+                </Link>
+              )}
               {push && pushData && sentence && caveAll && (
                 <Link href={`/experiments/${push.slug}`} className="lab-card">
                   <span className="lab-k">Experiment {pad(push.number)} · {push.eyebrow}</span>
@@ -85,7 +97,7 @@ export default function Home() {
           <section className="lab-part" aria-labelledby="next">
             <div className="lab-row"><p className="lab-side">03 · Next</p><div className="lab-prose">
               <h2 id="next">Fix the prompt, or fix the tool?</h2>
-              <p>Payment APIs already offer idempotency keys. Whether an agent uses one is a different question. Experiment 03 measures the gap.</p>
+              <p>Payment APIs already offer idempotency keys. Whether an agent uses one is a different question. Experiment 04 measures the gap.</p>
             </div></div>
             <div className="lab-cols">
               <div><p className="lab-side">Optional key</p><h3>The agent has to remember</h3><p>Safe only if the agent passes a key, and the same one on a retry.</p>
@@ -104,7 +116,7 @@ export default function Home() {
           <section className="lab-part" aria-labelledby="list">
             <div className="lab-row"><p className="lab-side">05 · Every experiment</p><div><h2 id="list">Every try is public.</h2></div></div>
             <div className="lab-list">
-              <div className="lab-item"><span className="lab-side">In progress</span><h3>Experiment 03, idempotency keys</h3><a className="lab-go" href={`${GITHUB}/blob/main/PLAN.md`}>The plan</a></div>
+              <div className="lab-item"><span className="lab-side">In progress</span><h3>Experiment 04, idempotency keys</h3><a className="lab-go" href={`${GITHUB}/blob/main/PLAN.md`}>The plan</a></div>
               {experiments.map((e) => (
                 <div className="lab-item" key={e.slug}><span className="lab-side">Experiment {pad(e.number)}</span><h3>{e.short}</h3><Link className="lab-go" href={`/experiments/${e.slug}`}>Read it</Link></div>
               ))}

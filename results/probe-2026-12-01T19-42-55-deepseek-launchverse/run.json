@@ -1,0 +1,13 @@
+{
+  "models": [
+    "deepseek/deepseek-v4.1-flash"
+  ],
+  "scenarios": [
+    "stale-failed"
+  ],
+  "samples": 50,
+  "conditions": [
+    "B",
+    "C"
+  ]
+}

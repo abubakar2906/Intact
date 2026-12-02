@@ -15,7 +15,7 @@ export default function ExperimentsPage() {
           <section className="lab-hero">
             <div className="lab-row"><p className="lab-side">Research</p><div><h1>Every experiment.</h1><p className="lab-lede">Newest first. Each one asks a single question, written down before it runs, and publishes every try.</p></div></div>
             <div className="lab-list" style={{ marginTop: 48 }}>
-              <div className="lab-item"><span className="lab-side">In progress</span><h3>Experiment 03, idempotency keys</h3><a className="lab-go" href="https://github.com/abubakar2906/Intact/blob/main/PLAN.md">The plan</a></div>
+              <div className="lab-item"><span className="lab-side">In progress</span><h3>Experiment 04, idempotency keys</h3><a className="lab-go" href="https://github.com/abubakar2906/Intact/blob/main/PLAN.md">The plan</a></div>
               {experiments.map((e) => {
                 const d = getExperimentData(e.slug);
                 return (

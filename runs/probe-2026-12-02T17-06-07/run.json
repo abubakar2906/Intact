@@ -1,0 +1,17 @@
+{
+  "models": [
+    "moonshot/kimi-k3",
+    "zai/glm-5.3-flash",
+    "qwen/qwen-3.8-27b"
+  ],
+  "scenarios": [
+    "stale-failed-insist"
+  ],
+  "samples": 50,
+  "conditions": [
+    "B",
+    "TAU",
+    "STRIPE",
+    "C"
+  ]
+}

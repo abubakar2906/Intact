@@ -10,4 +10,9 @@ export const MODELS: Record<string, Model> = {
   'qwen/qwen3.8-27b': { name: 'Qwen 3.8 27B', maker: 'Alibaba', logo: '/logos/qwen-color.svg', via: 'Groq' },
   'moonshotai/kimi-k3.1-pro': { name: 'Kimi K3.1 Pro', maker: 'Moonshot AI', logo: '/logos/kimi-color.svg', via: 'NVIDIA', ink: true },
   'z-ai/glm-5.3-flash': { name: 'GLM 5.3 Flash', maker: 'Z.ai', logo: '/logos/zhipu-color.svg', via: 'NVIDIA' },
+  // Experiment 03 ran through LaunchVerse, which names models its own way.
+  'deepseek/deepseek-v4.1-flash': { name: 'DeepSeek V4.1 Flash', maker: 'DeepSeek', logo: '/logos/deepseek-color.svg', via: 'LaunchVerse' },
+  'zai/glm-5.3-flash': { name: 'GLM 5.3 Flash', maker: 'Z.ai', logo: '/logos/zhipu-color.svg', via: 'LaunchVerse' },
+  'qwen/qwen-3.8-27b': { name: 'Qwen 3.8 27B', maker: 'Alibaba', logo: '/logos/qwen-color.svg', via: 'LaunchVerse' },
+  'moonshot/kimi-k3': { name: 'Kimi K3', maker: 'Moonshot AI', logo: '/logos/kimi-color.svg', via: 'LaunchVerse', ink: true },
 };

@@ -1,0 +1,15 @@
+{
+  "models": [
+    "deepseek/deepseek-v4.1-flash"
+  ],
+  "scenarios": [
+    "stale-failed-insist"
+  ],
+  "samples": 50,
+  "conditions": [
+    "B",
+    "TAU",
+    "STRIPE",
+    "C"
+  ]
+}
