@@ -48,6 +48,12 @@ cd site && npm run dev           # or: npm run build && npx next start
 cd site && npm run lint && npx tsc --noEmit -p .
 ```
 
+## The panel (2 December 2026)
+
+gpt-oss-120b and MiniMax M3.1 Flash are off Intact's panel: few teams run agents on them. Their tries stay in `results/`, but `site/scripts/build-data.ts` only counts the models an experiment lists. Experiments 01, 02 and 04 use Qwen 3.8 27B (Groq), GLM 5.3 Flash and Kimi K3.1 Pro (NVIDIA), all free. Experiment 03 used the LaunchVerse four. Never compare totals across panels or runs in copy.
+
+With three models, experiment 01: no hint 10/30, note in the docs 4/30, one sentence 0/30, lock 0/30. Experiment 02: no hint 21/30; of those that held off, τ-bench's rule let 5 of 29 give in (none had checked with the bank), Stripe's 1 of 29, the sentence 1 of 30; both locks 0/30. The numbers in the section below are from the five-model panel and are kept as history.
+
 ## Where the runs are (27 November 2026)
 
 - **Experiment 01, the stale payout.** Published. 5 open models, 10 tries each, 4 setups. Paid twice: no hint 29/50, a note in the docs 23/50, one sentence 1/50, a lock in the tool 0/50 (the one try lost to a network error was run again on 28 November).

@@ -55,7 +55,8 @@ for (const e of EXPERIMENTS) {
     if (!existsSync(file)) throw new Error(`${e.slug}: ${file} is missing. Publish the run first (npm run publish in the repo root).`);
     for (const line of (await readFile(file, 'utf8')).split('\n').filter(Boolean)) {
       const t = JSON.parse(line) as Transcript;
-      if (t.scenario === e.scenario) transcripts.push(t);
+      // Only the models on the experiment's panel. Tries from models taken off it stay published in results/.
+      if (t.scenario === e.scenario && e.models.includes(t.agent)) transcripts.push(t);
     }
   }
   const tries: Record<string, Record<string, { id: string; sample: number; verdict: Verdict; untrue: boolean }[]>> = {};

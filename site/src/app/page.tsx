@@ -63,7 +63,7 @@ export default function Home() {
               <Link href={`/experiments/${first.slug}`} className="lab-card">
                 <span className="lab-k">Experiment {pad(first.number)} · {first.eyebrow}</span>
                 <h3>{first.short}</h3>
-                <p>The payout said “failed”. The bank had paid. One sentence in the prompt nearly fixed it; a lock in the tool fixed it completely.</p>
+                <p>The payout said “failed”. The bank had paid. One sentence in the prompt fixed it, and so did a lock in the tool.</p>
                 <div className="lab-mini">
                   <span className="lab-steps" aria-hidden>{first.setups.map((s) => { const v = t1(s.id); return <i key={s.id} className={v.wrong ? '' : 'zero'} style={{ height: `${(v.wrong / v.n) * 100}%` }} />; })}</span>
                   <span className="lab-f is-red">{t1('B').wrong}<small>of {t1('B').n} paid twice with no hint, {t1('D').wrong} of {t1('D').n} with the lock</small></span>

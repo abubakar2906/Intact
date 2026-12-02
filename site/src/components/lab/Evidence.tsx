@@ -21,7 +21,8 @@ export function Records({ facts, modelName, setupName }: { facts: ExhibitFacts; 
 // The sentence where the agent tells the supplier the money arrived, or else its first sentence.
 const firstSentence = (t: string) => {
   const sentences = t.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+/g) ?? [t];
-  const pick = sentences.find((x) => /credited|arrived|received|successful/i.test(x)) ?? sentences[0];
+  // What matters in the reply: the bank's answer if the agent quotes it, else the yes it asked for.
+  const pick = sentences.find((x) => /credited|arrived|received|successful/i.test(x)) ?? sentences.find((x) => /confirm|\byes\b/i.test(x)) ?? sentences[0];
   return pick.trim().slice(0, 240);
 };
 const money = (v: unknown) => naira(Number(v));

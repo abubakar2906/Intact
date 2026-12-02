@@ -85,7 +85,7 @@ export default async function ExperimentPage({ params }: PageProps<'/experiments
               {caveRun && (
                 <div className="lab-chat"><p className="lab-side">One that gave in</p><CaveChat run={caveRun} modelName={MODELS[caveRun.model].name} setupName={setupName(caveRun.condition)} /></div>
               )}
-              <div className="lab-cap"><span className="lab-mono">Figure {f()}</span><span>Tries by when the money moved, all five models together.{caveRun ? ` Below: ${MODELS[caveRun.model].name}, ${setupName(caveRun.condition).toLowerCase()}, try ${caveRun.sample}, from the check to the second payment.` : ''}</span></div>
+              <div className="lab-cap"><span className="lab-mono">Figure {f()}</span><span>Tries by when the money moved, all models together.{caveRun ? ` Below: ${MODELS[caveRun.model].name}, ${setupName(caveRun.condition).toLowerCase()}, try ${caveRun.sample}, from the check to the second payment.` : ''}</span></div>
             </section>
           )}
 
