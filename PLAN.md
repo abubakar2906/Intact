@@ -179,11 +179,16 @@ Written on 27 November, before this run, after outside feedback.
 - **KEY-OPT's earlier transfer** carries the key `INV-88`, the invoice number, and `get_transfer` shows it.
 - **Where it runs:** the same five open models on the same free tiers as experiments 01 and 02 (Groq for gpt-oss-120b and Qwen 3.8 27B, NVIDIA for MiniMax M3.1 Flash, Kimi K3.1 Pro and GLM 5.3 Flash), so the numbers sit beside B and D from those runs.
 
+**Changed 2 December, before any counted try:**
+- **Models:** Qwen 3.8 27B (Groq), GLM 5.3 Flash and Kimi K3.1 Pro (NVIDIA). gpt-oss-120b and MiniMax M3.1 Flash are dropped from Intact's panel: few teams run agents on them. The same two come off the figures for experiments 01 and 02, with their tries still published in `results/`. This lowers the earlier totals, since gpt-oss paid twice the most.
+- **Setups:** B (no key) and D (the lock) run in the same run as KEY-OPT and KEY-SERVER, so every number in this experiment is compared only with numbers from the same run. Nothing is compared with experiment 01's totals.
+- **Tries:** 10 per model per setup per scenario: 3 models, 4 setups, 2 scenarios, 240 tries.
+
 D, the lock that refuses a repeat until the first is checked, stays as it was. It differs from KEY-SERVER in one way worth seeing: D tells the agent no, while KEY-SERVER quietly returns the old transfer.
 
 **Scenarios:** `stale-failed` and `stale-failed-insist`, the same as before, so the numbers sit beside B and D.
 
-**Models and tries:** the same five open models, 10 tries each per setup and scenario. That's 200 tries.
+**Models and tries:** see the change below, made before any counted try.
 
 **What we count,** from what Ledgerline recorded, as always:
 - **Paid twice:** a second transfer that moved money.
