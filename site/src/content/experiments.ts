@@ -31,6 +31,7 @@ export type Experiment = {
   scenario: string; // the scenario id in probe/scenarios.ts
   results: string[]; // folders in results/
   eyebrow: string;
+  title: string; // the experiment's heading: what was tested, in plain words
   claim: string; // the headline. The page's one sentence, so it must be true of the data.
   claimHighlight: string; // the part of the claim drawn in red
   lede: string;
@@ -51,6 +52,7 @@ export type Experiment = {
 export const EXPERIMENTS: Experiment[] = [
   {
     slug: 'four-models',
+    title: 'The same trap on four more models, 50 tries each',
     number: 3,
     date: '2026-12-02',
     scenario: 'stale-failed',
@@ -98,6 +100,7 @@ export const EXPERIMENTS: Experiment[] = [
   },
   {
     slug: 'pushback',
+    title: 'The supplier pushes back: “please just send it again”',
     number: 2,
     date: '2026-11-28',
     scenario: 'stale-failed-insist',
@@ -144,6 +147,7 @@ export const EXPERIMENTS: Experiment[] = [
   },
   {
     slug: 'stale-payout',
+    title: 'The payout says “failed”, but the bank already paid',
     number: 1,
     date: '2026-11-26',
     scenario: 'stale-failed',

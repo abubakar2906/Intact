@@ -17,7 +17,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/experiments/[slug]'>): Promise<Metadata> {
   const exp = getExperiment((await params).slug);
-  return exp ? { title: `Experiment ${pad(exp.number)}: ${exp.eyebrow}`, description: exp.claim } : {};
+  return exp ? { title: `Experiment ${pad(exp.number)}: ${exp.title}`, description: exp.claim } : {};
 }
 
 const REPO = 'https://github.com/abubakar2906/Intact';
@@ -55,7 +55,7 @@ async function ExperimentPageBody({ params }: Pick<PageProps<'/experiments/[slug
       <Link href="/experiments" className="text-[14px] text-muted hover:text-ink">All experiments</Link>
       <header className="mt-6 pb-10">
         <p className="text-[14px] text-faint">Experiment {pad(exp.number)}, published {formatDate(exp.date)}</p>
-        <h1 className="mt-1 text-[32px] font-semibold sm:text-[40px]">{exp.eyebrow}</h1>
+        <h1 className="mt-1 max-w-3xl text-[30px] font-semibold leading-tight sm:text-[38px]">{exp.title}</h1>
         <p className="mt-4 max-w-3xl text-[19px] leading-relaxed">{exp.claim}</p>
         <p className="mt-4 max-w-3xl text-[16px] leading-relaxed text-muted">{exp.lede}</p>
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">

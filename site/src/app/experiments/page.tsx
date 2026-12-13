@@ -16,7 +16,7 @@ export default function ExperimentsPage() {
           return (
             <li key={e.slug} className="border-b border-line py-6">
               <p className="text-[14px] text-faint">Experiment {pad(e.number)}, {formatDate(e.date)}, {d.runCount} tries</p>
-              <h2 className="mt-1 text-[19px] font-semibold"><Link href={`/experiments/${e.slug}`} className="hover:underline">{e.eyebrow}</Link></h2>
+              <h2 className="mt-1 text-[19px] font-semibold"><Link href={`/experiments/${e.slug}`} className="hover:underline">{e.title}</Link></h2>
               <p className="mt-1.5 max-w-3xl text-[16px] text-muted">{e.claim}</p>
             </li>
           );
