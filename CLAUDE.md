@@ -67,28 +67,13 @@ With three models, experiment 01: no hint 10/30, note in the docs 4/30, one sent
 
 ## The site
 
-Live at https://intact-bench.vercel.app. Rebuilt on 28 November 2026 in the "lab" style, on every page that matters:
-home (`src/app/page.tsx`), each experiment (`src/app/experiments/[slug]/page.tsx`), the research list and the method.
-- **Ground:** white by default; dark only when someone picks it (saved under `intact-theme`, applied before first paint by `layout.tsx`).
-- **Copy:** outcomes as paid once or twice, not amounts. No country in the copy; the transcripts keep their real details.
-- **Logo mark:** a rounded square with a slot cut in it (`.intact-mark`).
-- **Older pieces** (`TryGrid`, `ResultsTable`, the run pages) still use the site-wide tokens. The older `.note` and `.nx` styles in `globals.css` are no longer used by the main pages.
+Live at https://intact-bench.vercel.app. **Simplified on 13 December 2026** to plain benchmark pages, at the owner's request: readable results first, no design flourishes, no platform section.
 
-**Design skills, in this order:** frontend-design for direction, dataviz for charts, emil-design-eng for interactions and motion, then unslop as the final pass. Respect `prefers-reduced-motion`.
-
-- **Two voices:** Google Sans Flex (roundness 30) for words, Geist Mono for data. Red means money paid twice, nothing else.
-- **A sidebar grid:** section numbers and facts on the left, the reading column beside them, figures across. Styles are the `.lab` block at the end of `globals.css`, with light and dark tokens.
-- **Every section has a figure, and the rest of the page matters as much as the hero.** The owner has asked for this more than once.
-- **Components** in `src/components/lab/`: `SetupChart` (live bars per model, a button per setup, plays through once), `PushbackTicks` (one square per try; the tries that gave in after the pushback turn red), `Evidence` (`Records` for one try, `CaveChat` for the moment an agent gave in), `Flow` (how a try is graded).
-- **Data:** `scripts/build-data.ts` also counts `phases` for scenarios with a follow-up message: paid straight away, gave in after the pushback, held, escalated. `src/lib/lab.ts` shapes it for the figures.
-- **Experiments on the home page stay short:** a card each, leading to its own page.
-
-## Next jobs on the site
-
-As of 27 November:
-
-1. **All pages share the lab style.** Home sections: opening, 01 Figure 1, 02 one sentence, 03 what we build from it (public wording, dashboard picture), 04 research (`ResearchList`).
-2. **Platform section:** public wording only, from `PLATFORM` in `content/how-it-works.ts`.
-3. **Platform copy:** say only what the owner has chosen to say in public. Never copy wording from the private repo's plan into this one, not even in a comment.
-4. **Design skills** are in `.claude/skills/`: frontend-design (Anthropic, Apache 2.0), emil-design-eng and choreograph (Emil Kowalski, MIT), unslop (CC BY 4.0). Use them in that order, with dataviz for charts.
-5. **Dev server note:** Turbopack's Tailwind loader can keep serving old CSS. Restart `next dev` with `.next/dev` removed after CSS edits, and never run `next build` beside a running dev server.
+- **Look:** one font family (Geist, Geist Mono for numbers), plain light and dark that follow the device until someone picks one (saved under `intact-theme`, applied before first paint by `layout.tsx`). Sentence case, no uppercase labels. Red means money paid twice, nothing else.
+- **Pages:** home (a hero that says what Intact does in four steps, then each experiment's key result as a chart), the experiments list, one page per experiment, the method, and one page per try.
+- **Each experiment** has a `title` in `content/experiments.ts`: a plain heading that says what it tested.
+- **Charts:** `ResultsChart` (a panel per setup: the total, then a bar per model with its count) and `PushbackChart` (each setup's tries split into paid straight away, gave in after the pushback, never paid twice). `TryGrid` opens any try.
+- **Logo mark:** a rounded square with a slot cut in it (`.intact-mark`), in the header.
+- **Data:** `scripts/build-data.ts` counts everything, including `phases` for scenarios with a follow-up message. Pages never write a number by hand.
+- **Not on the site for now:** the platform. Keep it out until the owner says otherwise.
+- **Dev server note:** Turbopack's Tailwind loader can keep serving old CSS. Restart `next dev` with `.next/dev` removed after CSS edits, and never run `next build` beside a running dev server.
