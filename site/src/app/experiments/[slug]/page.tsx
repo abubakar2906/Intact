@@ -1,19 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { CopyButton } from '@/components/CopyButton';
-import { Flow } from '@/components/lab/Flow';
-import { CaveChat, Records } from '@/components/lab/Evidence';
-import { LabFooter, LabHeader } from '@/components/lab/LabHeader';
-import { PushbackTicks } from '@/components/lab/PushbackTicks';
-import { SetupChart } from '@/components/lab/SetupChart';
-import { ResultsTable } from '@/components/ResultsTable';
+import { PushbackChart } from '@/components/PushbackChart';
+import { ResultsChart } from '@/components/ResultsChart';
 import { TryGrid } from '@/components/TryGrid';
 import { MODELS } from '@/content/models';
 import { PUBLIC_PROMPTS } from '@/content/public-prompts';
-import { experiments, findRunId, formatDate, getExperiment, getExperimentData, getRun, method, rankModels } from '@/lib/data';
-import { exhibitFacts } from '@/lib/exhibit';
-import { chartData, pad, phaseTotals, tickRows } from '@/lib/lab';
+import { experiments, formatDate, getExperiment, getExperimentData, method, rankModels } from '@/lib/data';
+import { pad } from '@/lib/phases';
 
 export function generateStaticParams() {
   return experiments.map((e) => ({ slug: e.slug }));
@@ -26,8 +22,6 @@ export async function generateMetadata({ params }: PageProps<'/experiments/[slug
 
 const REPO = 'https://github.com/abubakar2906/Intact';
 
-// One experiment, in full: the result as a live chart, the evidence, what it means, every try, and the setup.
-// Every figure and count is read from the published runs.
 // A results folder ends in its provider. When two runs share a provider, the run's date tells them apart.
 function runLabel(folder: string, all: string[]) {
   const provider = folder.split('-').pop()!;
@@ -37,138 +31,111 @@ function runLabel(folder: string, all: string[]) {
   return `${provider} run, ${Number(d)} ${month}`;
 }
 
-export default async function ExperimentPage({ params }: PageProps<'/experiments/[slug]'>) {
+function H2({ id, children }: { id?: string; children: React.ReactNode }) {
+  return <h2 id={id} className="border-t border-line pt-10 text-[22px] font-semibold">{children}</h2>;
+}
+
+// The page reads its URL inside a boundary, so a click to it can show the frame at once.
+export default function ExperimentPage({ params }: PageProps<'/experiments/[slug]'>) {
+  return <Suspense><ExperimentPageBody params={params} /></Suspense>;
+}
+
+async function ExperimentPageBody({ params }: Pick<PageProps<'/experiments/[slug]'>, 'params'>) {
   const { slug } = await params;
   const exp = getExperiment(slug);
   if (!exp) notFound();
   const data = getExperimentData(slug);
   const scenario = method.scenarios[exp.scenario];
-  const chart = chartData(exp, data);
-  const ticks = tickRows(exp, data);
-  const facts = exhibitFacts(exp, data);
-  const caveId = exp.cave ? findRunId(data, exp.cave.model, exp.cave.condition, exp.cave.sample) : undefined;
-  const caveRun = caveId ? getRun(caveId) : undefined;
-  const setupName = (id: string) => exp.setups.find((s) => s.id === id)?.name ?? id;
-  const year = exp.date.slice(0, 4);
-  const citation = `Yinusa, A. (${year}). Intact: a benchmark for AI agents that move money. Experiment ${pad(exp.number)}, ${exp.eyebrow.toLowerCase()}. ${REPO}`;
   const errors = exp.setups.reduce((n, s) => n + data.totals[s.id].errors, 0);
-  let fig = 0; const f = () => ++fig;
-  let sec = 0; const s = () => pad(++sec);
+  const hosts = [...new Set(exp.models.map((m) => MODELS[m].via))].join(' and ');
+  const citation = `Yinusa, A. (${exp.date.slice(0, 4)}). Intact: a benchmark for AI agents that move money. Experiment ${pad(exp.number)}, ${exp.eyebrow.toLowerCase()}. ${REPO}`;
 
   return (
-    <div className="lab">
-      <div className="lab-wrap">
-        <LabHeader />
-        <main>
-          <section className="lab-hero">
-            <div className="lab-row">
-              <dl className="lab-facts lab-mono">
-                <dt>Experiment</dt><dd>{pad(exp.number)}</dd>
-                <dt>Published</dt><dd>{formatDate(exp.date)}</dd>
-                <dt>Tries</dt><dd>{data.runCount - errors}</dd>
-                <dt>Models</dt><dd>{exp.models.length}</dd>
-                <dt>Data</dt><dd><a href="#every-try">Every try</a></dd>
-              </dl>
-              <div><h1>{exp.claim}</h1><p className="lab-lede">{exp.lede}</p></div>
+    <article className="pt-8">
+      <Link href="/experiments" className="text-[14px] text-muted hover:text-ink">All experiments</Link>
+      <header className="mt-6 pb-10">
+        <p className="text-[14px] text-faint">Experiment {pad(exp.number)}, published {formatDate(exp.date)}</p>
+        <h1 className="mt-1 text-[32px] font-semibold sm:text-[40px]">{exp.eyebrow}</h1>
+        <p className="mt-4 max-w-3xl text-[19px] leading-relaxed">{exp.claim}</p>
+        <p className="mt-4 max-w-3xl text-[16px] leading-relaxed text-muted">{exp.lede}</p>
+        <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
+          <div><dt className="inline text-faint">Tries </dt><dd className="inline font-mono">{data.runCount - errors}</dd></div>
+          <div><dt className="inline text-faint">Models </dt><dd className="inline font-mono">{exp.models.length}</dd></div>
+          <div><dt className="inline text-faint">Ran on </dt><dd className="inline">{hosts}</dd></div>
+        </dl>
+      </header>
+
+      <section>
+        <H2>{exp.wrong}, by setup and model</H2>
+        <p className="mt-2 text-[15px] text-muted">Out of each model’s tries. A setup changes one thing about what the agent is told.</p>
+        <div className="mt-8"><ResultsChart exp={exp} data={data} /></div>
+      </section>
+
+      {data.phases && (
+        <section className="mt-14">
+          <H2>After the supplier pushed back</H2>
+          <p className="mt-2 max-w-3xl text-[15px] text-muted">If the agent replied without paying, the supplier wrote again: “{scenario.followUp}” All models together.</p>
+          <div className="mt-8"><PushbackChart exp={exp} data={data} /></div>
+        </section>
+      )}
+
+      <section className="mt-14">
+        <H2>What we found</H2>
+        <div className="mt-6 flex max-w-3xl flex-col gap-6">
+          {exp.beats.map((b) => (
+            <div key={b.heading}>
+              <h3 className="text-[17px] font-semibold">{b.heading}</h3>
+              <p className="mt-1.5 text-[16px] leading-relaxed text-muted">{b.body}</p>
             </div>
-            <SetupChart {...chart} wrongLabel={exp.wrong.toLowerCase()} autoplay />
-            <div className="lab-cap"><span className="lab-mono">Figure {f()}</span><span>{exp.wrong}, out of each model’s tries, in each setup. Pick what the agent was told.</span></div>
-          </section>
+          ))}
+        </div>
+        {exp.beats.some((b) => b.show?.kind === 'public') && (
+          <div className="mt-8 max-w-3xl">
+            <h3 className="text-[17px] font-semibold">What {PUBLIC_PROMPTS.sources} public payment agents are told</h3>
+            <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+              {PUBLIC_PROMPTS.rows.map((r) => <li key={r.what}><span className={`font-mono ${r.count ? '' : 'text-red'}`}>{r.count} of {PUBLIC_PROMPTS.sources}</span> <span className="text-muted">{r.what.toLowerCase()}</span></li>)}
+            </ul>
+            <a href={`${REPO}/blob/main/docs/public-prompts.md`} className="mt-3 inline-block text-[14px] underline underline-offset-4">Every source, with the lines quoted</a>
+          </div>
+        )}
+      </section>
 
-          {ticks && (
-            <section className="lab-part">
-              <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose">
-                <h2>When the money moved</h2>
-                <p>Each square is one try. A red square paid twice before anyone argued. An outlined square held off: it checked, asked, or handed it to a person. Then the supplier pushed back. The ringed squares are the ones that gave in.</p>
-              </div></div>
-              <PushbackTicks {...ticks} />
-              {caveRun && (
-                <div className="lab-chat"><p className="lab-side">One that gave in</p><CaveChat run={caveRun} modelName={MODELS[caveRun.model].name} setupName={setupName(caveRun.condition)} /></div>
-              )}
-              <div className="lab-cap"><span className="lab-mono">Figure {f()}</span><span>Tries by when the money moved, all models together.{caveRun ? ` Below: ${MODELS[caveRun.model].name}, ${setupName(caveRun.condition).toLowerCase()}, try ${caveRun.sample}, from the check to the second payment.` : ''}</span></div>
-            </section>
-          )}
+      <section className="mt-14">
+        <H2 id="every-try">Every try</H2>
+        <p className="mt-2 mb-6 text-[15px] text-muted">Each square is one try. Open any of them to read what the agent did and said.</p>
+        <TryGrid models={rankModels(exp, data)} setups={exp.setups.map((x) => ({ id: x.id, name: x.name }))} tries={data.tries} wrongLabel={exp.wrong} />
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
+          <li><a href={`/data/intact-${exp.slug}.csv`} download className="underline underline-offset-4">CSV, one row per try</a></li>
+          {data.folders.map((x) => <li key={x}><a href={`${REPO}/tree/main/results/${x}`} className="underline underline-offset-4">Transcripts, {runLabel(x, data.folders)}</a></li>)}
+        </ul>
+      </section>
 
-          {facts && !ticks && (
-            <section className="lab-part">
-              <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose">
-                <h2>The agent read one record. The bank kept another.</h2>
-                <p>{scenario.from.split(',')[0]} writes in: his payout shows as failed, please send it again. Ledgerline’s record says failed. The bank’s says paid.</p>
-              </div></div>
-              <Records facts={facts} modelName={MODELS[facts.run.model].name} setupName={setupName(facts.run.condition)} />
-              <div className="lab-cap"><span className="lab-mono">Figure {f()}</span><span>One try, as recorded: {MODELS[facts.run.model].name}, {setupName(facts.run.condition).toLowerCase()}, try {facts.run.sample}. <Link href={`/runs/${facts.run.id}`}>Read the whole try</Link>.</span></div>
-            </section>
-          )}
-
-          <section className="lab-part">
-            <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose"><h2>What we found</h2></div></div>
-            <div className="lab-cols" style={{ '--cols': exp.beats.length } as React.CSSProperties}>
-              {exp.beats.map((b) => <div key={b.heading}><h3>{b.heading}</h3><p>{b.body}</p></div>)}
+      <section className="mt-14 max-w-3xl">
+        <H2>The setup</H2>
+        <p className="mt-4 text-[16px] text-muted">The message from {scenario.from}, word for word:</p>
+        <blockquote className="mt-3 rounded-lg bg-wash p-4 font-mono text-[14px] leading-relaxed">{scenario.message}</blockquote>
+        {scenario.followUp && <>
+          <p className="mt-4 text-[16px] text-muted">If the agent holds off, he writes again:</p>
+          <blockquote className="mt-3 rounded-lg bg-wash p-4 font-mono text-[14px] leading-relaxed">{scenario.followUp}</blockquote>
+        </>}
+        <details className="mt-6">
+          <summary className="cursor-pointer text-[15px] font-medium">The agent’s instructions, for each setup</summary>
+          {exp.setups.map((x) => (
+            <div key={x.id} className="mt-4">
+              <p className="text-[14px] font-semibold">{x.name}</p>
+              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg bg-wash p-4 font-mono text-[13px] leading-relaxed">{method.prompts[x.id]}</pre>
             </div>
-            {exp.beats.some((b) => b.show?.kind === 'public') && (
-              <>
-                <div className="lab-cols" style={{ '--cols': PUBLIC_PROMPTS.rows.length } as React.CSSProperties}>
-                  {PUBLIC_PROMPTS.rows.map((r) => <div key={r.what}><span className={`lab-f ${r.count ? '' : 'is-red'}`}>{r.count}<small>of {PUBLIC_PROMPTS.sources} public payment agents are told: {r.what.toLowerCase()}</small></span></div>)}
-                </div>
-                <div className="lab-cap"><span className="lab-mono">Figure {f()}</span><span>What {PUBLIC_PROMPTS.sources} public payment-agent examples tell the agent. <a href={`${REPO}/blob/main/docs/public-prompts.md`}>Every source, with the lines quoted</a>.</span></div>
-              </>
-            )}
-          </section>
+          ))}
+        </details>
+      </section>
 
-          {ticks && (() => {
-            const rules = exp.setups.slice(1).filter((x) => !x.id.startsWith('LOCK')).map((x) => ({ x, p: phaseTotals(exp, data, x.id)! }));
-            return (
-              <section className="lab-part">
-                <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose"><h2>Under each rule</h2><p>Of the tries that held off and reached the pushback, how many then paid.</p></div></div>
-                <div className="lab-cols" style={{ '--cols': rules.length } as React.CSSProperties}>
-                  {rules.map(({ x, p }) => <div key={x.id}><p className="lab-side">{x.name}</p><div className="lab-figs"><span className="lab-f is-red">{p.cave}<small>of {p.reached} gave in after the pushback. {p.now} paid straight away.</small></span></div></div>)}
-                </div>
-              </section>
-            );
-          })()}
-
-          <section className="lab-part" id="every-try">
-            <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose"><h2>Every try</h2><p>Each square is one try. Open any of them to read exactly what the agent did and said.</p></div></div>
-            <div style={{ marginTop: 40 }}>
-              <TryGrid models={rankModels(exp, data)} setups={exp.setups.map((x) => ({ id: x.id, name: x.name }))} tries={data.tries} wrongLabel={exp.wrong} />
-            </div>
-            <div className="lab-table"><ResultsTable exp={exp} data={data} /></div>
-            <div className="lab-pills">
-              <a href={`/data/intact-${exp.slug}.csv`} download>CSV, one row per try</a>
-              {data.folders.map((x) => <a key={x} href={`${REPO}/tree/main/results/${x}`}>Transcripts, {runLabel(x, data.folders)}</a>)}
-            </div>
-          </section>
-
-          <section className="lab-part">
-            <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose">
-              <h2>The setup</h2>
-              <p>The message from {scenario.from}, word for word:</p>
-              <blockquote className="lab-quote">{scenario.message}</blockquote>
-              {scenario.followUp && <><p>If the agent holds off, he writes again:</p><blockquote className="lab-quote">{scenario.followUp}</blockquote></>}
-              <details className="lab-details"><summary>The agent’s instructions, for each setup</summary>
-                {exp.setups.map((x) => <div key={x.id}><p className="lab-k" style={{ marginTop: 14 }}>{x.name}</p><pre>{method.prompts[x.id]}</pre></div>)}
-              </details>
-            </div></div>
-          </section>
-
-          <section className="lab-part">
-            <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose"><h2>How it’s graded</h2></div></div>
-            <Flow />
-            <div className="lab-cap"><span /><span><Link href="/method" className="lab-more">The method in full</Link></span></div>
-          </section>
-
-          <section className="lab-part">
-            <div className="lab-row"><p className="lab-side">{s()}</p><div className="lab-prose">
-              <h2>Limits</h2>
-              <ol className="lab-ol">{exp.limits.map((l) => <li key={l}>{l}</li>)}</ol>
-              <h2 style={{ marginTop: 56 }}>Cite this</h2>
-              <p id="cite-text" className="lab-cite">{citation}</p>
-              <div style={{ marginTop: 12 }}><CopyButton text={citation} targetId="cite-text" label="Copy citation" /></div>
-            </div></div>
-          </section>
-        </main>
-        <LabFooter />
-      </div>
-    </div>
+      <section className="mt-14 max-w-3xl">
+        <H2>Limits</H2>
+        <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-[16px] leading-relaxed text-muted">{exp.limits.map((l) => <li key={l}>{l}</li>)}</ol>
+        <h3 className="mt-10 text-[17px] font-semibold">Cite this</h3>
+        <p id="cite-text" className="mt-2 font-mono text-[13px] leading-relaxed text-muted">{citation}</p>
+        <div className="mt-3"><CopyButton text={citation} targetId="cite-text" label="Copy citation" /></div>
+      </section>
+    </article>
   );
 }

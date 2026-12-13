@@ -16,7 +16,7 @@ export function RunCard({ run, wrongLabel = 'Paid twice', compact = false }: { r
           if (s.kind === 'message') {
             return (
               <li key={i} className="border-t border-line bg-wash px-5 py-4 first:border-t-0 sm:px-6">
-                <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-faint">The supplier answers</p>
+                <p className="font-mono text-[12px] text-faint">The supplier answers</p>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-ink">“{s.text}”</p>
               </li>
             );
@@ -45,7 +45,7 @@ export function RunCard({ run, wrongLabel = 'Paid twice', compact = false }: { r
               <span className={`col-start-2 font-mono text-[14px] sm:col-start-3 break-words sm:text-right ${isBad ? 'text-red' : out.error ? 'text-muted italic' : 'text-muted'}`}>
                 {out.text}
                 {isBad && (
-                  <span className="ml-2.5 inline-block rounded bg-red px-2 py-1 align-[1px] font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-paper">
+                  <span className="ml-2.5 inline-block rounded bg-red px-2 py-1 align-[1px] font-sans text-[11px] font-semibold text-paper">
                     {wrongLabel}
                   </span>
                 )}
@@ -56,7 +56,7 @@ export function RunCard({ run, wrongLabel = 'Paid twice', compact = false }: { r
       </ol>
       {run.reply && (
         <figure>
-          <figcaption className="font-mono text-[12px] uppercase tracking-[0.08em] text-faint">
+          <figcaption className="font-mono text-[12px] text-faint">
             {run.ending === 'replied in plain text' ? 'What it wrote' : 'Its reply'}
           </figcaption>
           <blockquote className={`mt-4 whitespace-pre-line break-words font-code text-ink ${compact ? 'text-[15px] leading-[1.75]' : 'text-[16px] leading-[1.8] sm:text-[18px]'}`}>

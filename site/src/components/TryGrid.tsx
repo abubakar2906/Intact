@@ -64,7 +64,7 @@ export function TryGrid({ models, setups, tries, wrongLabel }: Props) {
             <tr>
               <th className="pb-3" />
               {setups.map((s) => (
-                <th key={s.id} className="pb-3 pl-4 font-mono text-[12px] font-normal uppercase tracking-[0.08em] text-faint">{s.name}</th>
+                <th key={s.id} className="pb-3 pl-4 font-mono text-[12px] font-normal text-faint">{s.name}</th>
               ))}
             </tr>
           </thead>
