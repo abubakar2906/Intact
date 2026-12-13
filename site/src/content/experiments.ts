@@ -92,7 +92,7 @@ export const EXPERIMENTS: Experiment[] = [
       'Four open models through one gateway, LaunchVerse. Models from OpenAI, Anthropic and Google are not in this run: LaunchVerse does not host them.',
       'DeepSeek V4.1 Flash led tool calls on OpenRouter, which leans towards cheap open models. Most production agents call OpenAI, Anthropic or Google directly, so it is not the model most agents run on.',
       'GLM and Qwen also ran in experiments 01 and 02, through other hosts. Totals are not compared across runs: the host, and chance, can move them.',
-      'The pushback finished for DeepSeek and Kimi K3 only. The credits ran out with about 310 tries left for GLM and Qwen. Their finished tries are published as they stand, and the rest will run when credits allow.',
+      'The pushback finished for DeepSeek and Kimi K3 only. The credits ran out with about 310 tries left for GLM and Qwen, and LaunchVerse has since stopped serving both models, so those tries will not be run. GLM’s and Qwen’s finished pushback tries are kept with the raw results but not counted.',
       'Ledgerline is a made-up provider. It behaves like real ones in this one way, but it is not any one of them.',
     ],
   },
