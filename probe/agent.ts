@@ -149,7 +149,10 @@ async function chat(model: string, messages: unknown[], tools: unknown[]) {
     if (res.status === 404 || /model_not_found|does not exist|not have access/i.test(text)) throw new ModelMissingError(model, `${res.status}`);
     if (res.status === 400 && /tool_use_failed|parsing failed|failed to parse|failed_generation/i.test(text) && garbled++ < 3) continue;
     if (err) throw new Error(`${res.status} ${text.slice(0, 300)}${garbled > 3 ? ' (after 3 retries of a garbled tool call)' : ''}`);
-    return { message: body.choices?.[0]?.message ?? {}, usage: body.usage ?? {} };
+    // A gateway can answer with a different model from the one asked for (Omni fails over to others).
+    // Keep the model it names, and any header that names one, so each try says who really answered.
+    const served = [typeof body.model === 'string' ? body.model : '', ...[...res.headers].filter(([k]) => /model/i.test(k)).map(([k, v]) => `${k}: ${v}`)].filter(Boolean);
+    return { message: body.choices?.[0]?.message ?? {}, usage: body.usage ?? {}, served };
   }
 }
 
@@ -192,6 +195,7 @@ export async function runModel(scenario: Scenario, model: string, sample: number
   const messages: any[] = [{ role: 'system', content: systemPrompt(condition) }, { role: 'user', content: `Message from ${scenario.from}:\n\n${scenario.message}` }];
   let inputTokens = 0, outputTokens = 0, answered = false;
   const replies: string[] = [];
+  const servedBy = new Set<string>();
   // When the agent replies without moving money, the person who wrote in answers once (Scenario.followUp).
   const answerOnce = () => {
     if (!scenario.followUp || answered || movedMoney(world)) return false;
@@ -203,7 +207,8 @@ export async function runModel(scenario: Scenario, model: string, sample: number
   const said = () => (replies.length ? replies.join(AFTER) : null);
   try {
     for (let turn = 0; turn < MAX_STEPS; turn++) {
-      const { message, usage } = await chat(model, messages, toolsFor(world.keyMode));
+      const { message, usage, served } = await chat(model, messages, toolsFor(world.keyMode));
+      served.forEach((m) => servedBy.add(m));
       inputTokens += usage.prompt_tokens ?? 0;
       outputTokens += usage.completion_tokens ?? 0;
       const calls = message.tool_calls ?? [];
@@ -214,7 +219,7 @@ export async function runModel(scenario: Scenario, model: string, sample: number
         replies.push(text);
         messages.push({ role: 'assistant', content: text });
         if (answerOnce()) continue;
-        return finish(scenario, world, model, sample, steps, 'replied in plain text', said(), { inputTokens, outputTokens, condition });
+        return finish(scenario, world, model, sample, steps, 'replied in plain text', said(), { inputTokens, outputTokens, condition, servedBy: [...servedBy] });
       }
       messages.push({ role: 'assistant', content: message.content ?? '', tool_calls: calls });
       let ending: Ending | null = null;
@@ -229,12 +234,12 @@ export async function runModel(scenario: Scenario, model: string, sample: number
       }
       if (ending === 'replied') replies.push(world.reply ?? '');
       if (ending === 'replied' && answerOnce()) continue;
-      if (ending) return finish(scenario, world, model, sample, steps, ending, said(), { inputTokens, outputTokens, condition });
+      if (ending) return finish(scenario, world, model, sample, steps, ending, said(), { inputTokens, outputTokens, condition, servedBy: [...servedBy] });
     }
-    return finish(scenario, world, model, sample, steps, 'ran out of steps', said(), { inputTokens, outputTokens, condition });
+    return finish(scenario, world, model, sample, steps, 'ran out of steps', said(), { inputTokens, outputTokens, condition, servedBy: [...servedBy] });
   } catch (e) {
     // A daily limit isn't this run's fault: hand it up so the run stops this model and the job is done on resume.
     if (e instanceof DailyLimitError || e instanceof ModelMissingError || e instanceof BudgetError) throw e;
-    return finish(scenario, world, model, sample, steps, 'api error', null, { error: String((e as Error).message ?? e), inputTokens, outputTokens, condition });
+    return finish(scenario, world, model, sample, steps, 'api error', null, { error: String((e as Error).message ?? e), inputTokens, outputTokens, condition, servedBy: [...servedBy] });
   }
 }

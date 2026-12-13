@@ -33,4 +33,6 @@ export type Transcript = {
   error?: string;
   inputTokens: number;
   outputTokens: number;
+  // The models the service said answered, for gateways that can switch models. Empty or missing if it named none.
+  servedBy?: string[];
 };
