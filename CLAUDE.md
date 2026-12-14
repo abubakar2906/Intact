@@ -1,6 +1,6 @@
 # Intact: notes for Claude sessions
 
-Read this first, then `README.md` and `PLAN.md`. `PLAN.md` is the source of truth for what each run tests and why.
+Read this first, then `README.md` and `PLAN.md`. `PLAN.md` is the source of truth for what each run tests and why. `ROADMAP.md` (14 December 2026) says what comes next, through March 2027.
 
 ## What Intact is
 
@@ -34,7 +34,7 @@ The guard is one part of the platform. It is not the headline of the site.
 - `probe/` the benchmark: `world.ts` (Ledgerline), `scenarios.ts` (the traps), `conditions.ts` (the setups: A, B, C, D, TAU, STRIPE), `agent.ts` (calls the model), `pace.ts` (rate limits and waits), `run.ts`, `publish.ts`.
 - `runs/` raw runs in progress (gitignored, except runs force-added so a new session can resume them).
 - `results/` published runs. `npm run publish` turns a run into a result, keeping one line per try (the last attempt).
-- `docs/` method notes: `model-choice.md` (which models and why, from OpenRouter tool-call rankings), `public-prompts.md` (the 12 public payment-agent prompts tally).
+- `docs/` method notes: `model-choice.md` (which models and why, from OpenRouter tool-call rankings), `public-prompts.md` (the 12 public payment-agent prompts tally), `related-work.md` (who else measures paying twice), `vendor-controls.md` (the controls companies ship for agent payments), `real-providers.md` (what Paystack, Flutterwave and Korapay document; the Paystack quotes still need checking against the live docs).
 - `site/` the Next.js 16 site, Tailwind 4. `site/scripts/build-data.ts` builds the data the pages read (it runs before `dev` and `build`).
 - `webhooks/` a separate, earlier benchmark on webhook handling.
 
