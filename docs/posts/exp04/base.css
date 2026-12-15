@@ -1,0 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:675px;background:#fff;color:#121417;font-family:Geist,system-ui,sans-serif;padding:56px 64px;display:flex;flex-direction:column}
+h1{font-size:36px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;max-width:1000px}
+.sub{margin-top:10px;font-size:18px;color:#555b63}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:15px;color:#767c85}
+.mono{font-family:'Geist Mono',monospace}
+.red{color:#c4342a}
