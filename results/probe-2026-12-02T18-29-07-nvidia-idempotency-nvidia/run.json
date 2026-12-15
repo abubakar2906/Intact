@@ -1,0 +1,17 @@
+{
+  "models": [
+    "z-ai/glm-5.3-flash",
+    "moonshotai/kimi-k3.1-pro"
+  ],
+  "scenarios": [
+    "stale-failed",
+    "stale-failed-insist"
+  ],
+  "samples": 10,
+  "conditions": [
+    "B",
+    "D",
+    "KEY-OPT",
+    "KEY-SERVER"
+  ]
+}

@@ -56,7 +56,6 @@ export default function Home() {
       <section className="mt-10">
         <h2 className="text-[22px] font-semibold">In progress</h2>
         <ul className="mt-4 flex flex-col gap-3 text-[16px]">
-          <li><span className="font-medium">Experiment 04, idempotency keys.</span> <span className="text-muted">Does a key on the payment tool stop a double payment if the agent has to remember to use it?</span></li>
           <li><span className="font-medium">Experiment 05, Omni 1.1.</span> <span className="text-muted">LaunchVerse’s new model on the same traps. Waiting on credits.</span></li>
         </ul>
         <a href={PLAN} className="mt-5 inline-block text-[15px] underline underline-offset-4">The plans, written before each run</a>
