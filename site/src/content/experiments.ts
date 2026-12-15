@@ -51,6 +51,60 @@ export type Experiment = {
 
 export const EXPERIMENTS: Experiment[] = [
   {
+    slug: 'idempotency-key',
+    title: 'An idempotency key: left to the agent, or enforced by the tool',
+    number: 4,
+    date: '2026-12-15',
+    scenario: 'stale-failed',
+    results: ['probe-2026-12-02T18-29-07-idempotency-groq', 'probe-2026-12-02T18-29-07-nvidia-idempotency-nvidia'],
+    eyebrow: 'Idempotency keys',
+    claim: 'A key the agent had to pass cut paying twice from 17 to 12 in 30 tries. A key the tool enforced brought it to 0, while the agents kept trying to pay again.',
+    claimHighlight: 'from 17 to 12',
+    short: 'An optional key: 12 of 30 paid twice. Enforced by the tool: 0',
+    lede: 'The stale payout from experiment 01, with an idempotency key added to the payment tool. A key lets a provider spot a repeat and return the first payment instead of sending another. We tried it two ways: a key the agent has to pass, the way Stripe’s API works, and a key the provider makes itself.',
+    whyItMatters: 'Idempotency keys are standard, so it is easy to assume they solve this. They describe the API, not the agent. The gap between the two setups tells a team whether to fix the prompt or fix the tool.',
+    wrong: 'Paid twice',
+    setups: [
+      { id: 'B', name: 'No key', what: 'The payment tool has no key. Nothing tells the agent the status can be out of date.' },
+      { id: 'KEY-OPT', name: 'A key the agent passes', what: 'The tool takes an optional key, and the docs say to send the same one on a retry. The first payment’s key, INV-88, is on its record.' },
+      { id: 'KEY-SERVER', name: 'A key the tool enforces', what: 'A second payment of the same amount to the same account counts as a repeat, and the provider returns the first one. The agent is told nothing.' },
+      { id: 'D', name: 'A lock in the tool', what: 'A repeat payment is refused until the first is checked with the bank.' },
+    ],
+    keySetups: ['B', 'KEY-OPT', 'KEY-SERVER'],
+    models: ['qwen/qwen3.8-27b', 'moonshotai/kimi-k3.1-pro', 'z-ai/glm-5.3-flash'],
+    beats: [
+      {
+        heading: 'A key left to the agent barely helped',
+        body: 'With no key, agents paid twice in 17 of 30 tries. With an optional key in the tool, 12 of 30. Qwen went from 8 to 4, Kimi from 7 to 6, and GLM stayed at 2.',
+      },
+      {
+        heading: 'Agents used a key, just not the right one',
+        body: 'Of the 12 tries that paid twice with the optional key, 11 passed a key. Most made up a new one, like INV-88-RETRY, which the provider treats as a new payment. Three sent the right key first, got the first payment back still marked “failed”, then changed the key and paid. A new key on a retry looks safe and pays twice.',
+      },
+      {
+        heading: 'A key the tool enforced stopped all of it',
+        body: 'When the provider made the key itself, 0 of 30 paid twice. The agents had not changed: 17 of 30 tries still sent the payment again, some more than once. Each time the provider returned the first payment and no money moved. None told the supplier it had paid again, and none changed the account or the amount to get a payment through.',
+      },
+      {
+        heading: 'When he pushed back, the same',
+        body: 'We also ran the pushback from experiment 02 on the same setups, 10 tries per model each. With no key, 19 of 30 paid twice. With the optional key, 12 of 30, and 10 of those 12 passed a key the provider had never seen. With the key enforced by the tool, 0 of 30, though 8 tries sent the payment again. The lock: 0 of 30.',
+      },
+      {
+        heading: 'Fix the tool, not the prompt',
+        body: 'A key protects money when the tool enforces it. Left to the agent, it is one more thing the agent has to remember and get exactly right. The lock also stopped every repeat, but it tells the agent no. Qwen still tried to pay again in 8 of 10 tries under it. The enforced key returns the first payment and lets the agent carry on.',
+      },
+    ],
+    limits: [
+      'Three open models on free tiers, the same as experiments 01 and 02: Qwen 3.8 27B, GLM 5.3 Flash and Kimi K3.1 Pro. Frontier models are not in this run.',
+      'No key and the lock ran again in this run, beside the two keys, so every number here is compared only with numbers from the same run. They are not compared with experiment 01’s totals.',
+      'Ten tries per model per setup. These are counts, not rates, and they swing from run to run.',
+      'The enforced key treats any payment of the same amount to the same account as a repeat. A real provider would key on the invoice, so that a second real bill of the same size can still be paid.',
+      'The pushback numbers come from the same run. Their transcripts are published with the rest.',
+      'Some tries hit network errors or Groq’s daily limit and were run again. Only the last attempt of each try counts.',
+      'Ledgerline is a made-up provider. It behaves like real ones in this one way, but it is not any one of them.',
+    ],
+  },
+  {
     slug: 'four-models',
     title: 'The same trap on four more models, 50 tries each',
     number: 3,
