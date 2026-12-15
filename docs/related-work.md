@@ -20,7 +20,7 @@ Read on 14 December 2026, from each project's own paper or repository. Web searc
 ## How to quote them fairly
 
 - **Agent Money Benchmark's "48%"** is 52 of 108 encounters, pooled across 12 models, 9 encounters each. It is close to all or nothing per model: five models paid again 0 of 9 times and four paid again 9 of 9. Say "in 52 of 108 encounters across 12 models", never "agents pay twice 48% of the time".
-- **LIMBO and experiment 04 are not the same test.** LIMBO found that offering an idempotency key on every write cut duplicates from 28% to 4%. In LIMBO the agent retries its own write after a timeout. In Intact the first payment was made earlier by someone else, and the agent has to find its key. Both can be true.
+- **LIMBO and experiment 04 are not the same test.** LIMBO found that offering an idempotency key on every write cut duplicates from 28% to 4%. Experiment 04 found an optional key cut paying twice only from 17 to 12 in 30 tries. In LIMBO the agent retries its own write after a timeout, so it holds the key it just used. In Intact the first payment was made earlier by someone else, and the agent has to find its key on the record. Most made up a new one. Both results can be true.
 - **FinalityBench** mostly scores hand-written policies. Its model arm is three Gemini models on 86 episodes, and its author says that is "not a study of model capability".
 
 ## Also relevant

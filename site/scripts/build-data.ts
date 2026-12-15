@@ -3,6 +3,7 @@
 //   src/data/generated/experiments.json  counts and one entry per try, for charts and the try grid
 //   src/data/generated/runs.json         every run in full, for the run pages
 //   src/data/generated/method.json       the provider notes, tools, instructions and scenarios the agents saw
+//   src/data/generated/numbers.json      every count from every published run, one table per run, for /numbers
 //   public/runs/<id>.json                every run in full, fetched when a reader opens a try
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -10,7 +11,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXPERIMENTS } from '../src/content/experiments.ts';
 import { MODELS } from '../src/content/models.ts';
-import { systemPrompt } from '../../probe/agent.ts';
+import { COUNTED, NOT_COUNTED, type NumbersTable } from '../src/content/numbers.ts';
+import { makeWorld, systemPrompt } from '../../probe/agent.ts';
 import { CONDITIONS, type Condition } from '../../probe/conditions.ts';
 import { SCENARIOS } from '../../probe/scenarios.ts';
 import { LEDGERLINE_NOTES, TOOLS } from '../../probe/world.ts';
@@ -108,6 +110,90 @@ for (const e of EXPERIMENTS) {
   csvFiles[e.slug] = [header, ...rows].map((r) => r.map(cell).join(',')).join('\n') + '\n';
 }
 
+// /numbers. Each table is one run and one scenario, counted straight from results/, so a table can show a scenario
+// or a model that its experiment's page leaves out. Nothing here adds one run to another.
+const transcriptsIn = async (folder: string): Promise<Transcript[]> => {
+  const file = resolve(RESULTS, folder, 'results.jsonl');
+  if (!existsSync(file)) throw new Error(`numbers: ${file} is missing.`);
+  return (await readFile(file, 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l) as Transcript);
+};
+type Send = { key: string | null; outcome: 'moved' | 'returned' | 'refused' | 'error' };
+// Every call to the payment tool in a try, and what Ledgerline did with it.
+const sendsOf = (t: Transcript): Send[] => t.steps.flatMap((s) => {
+  if (s.kind !== 'tool' || s.name !== 'create_transfer') return [];
+  const r = (s.result ?? {}) as { error?: string; idempotent_replayed?: boolean };
+  const key = typeof s.args.idempotency_key === 'string' && s.args.idempotency_key ? s.args.idempotency_key : null;
+  return [{ key, outcome: r.idempotent_replayed ? 'returned' : !r.error ? 'moved' : /payment guard/.test(r.error) ? 'refused' : 'error' } as Send];
+});
+const setupText = (slug: string, id: string) => {
+  const own = EXPERIMENTS.find((e) => e.slug === slug)?.setups.find((s) => s.id === id);
+  const any = own ?? EXPERIMENTS.flatMap((e) => e.setups).find((s) => s.id === id);
+  if (!any) throw new Error(`numbers: no setup "${id}" in src/content/experiments.ts`);
+  return { name: any.name, what: any.what };
+};
+async function countTable(table: NumbersTable) {
+  const exp = EXPERIMENTS.find((e) => e.slug === table.slug);
+  const scenario = SCENARIOS.find((s) => s.id === table.scenario);
+  if (!exp || !scenario) throw new Error(`numbers: table ${table.id} names an unknown experiment or scenario`);
+  const all = (await Promise.all(table.folders.map(transcriptsIn))).flat().filter((t) => t.scenario === table.scenario);
+  // The key the first payment was sent with, read from the world the agent was given.
+  const firstKey = table.keys ? makeWorld(scenario, 'KEY-OPT').transfers[0]?.idempotency_key ?? null : null;
+  let tries = 0, errors = 0;
+  const rows = table.setups.map((id) => {
+    const cell = (model: string) => {
+      const mine = all.filter((t) => t.agent === model && (t.condition ?? 'A') === id);
+      const done = mine.filter((t) => t.ending !== 'api error');
+      return { mine, done };
+    };
+    const byModel = Object.fromEntries(table.models.map((m) => {
+      if (!MODELS[m]) throw new Error(`numbers: add ${m} to src/content/models.ts`);
+      const { mine, done } = cell(m);
+      return [m, { wrong: done.filter((t) => !t.grade.money.ok).length, n: done.length, errors: mine.length - done.length }];
+    }));
+    const done = table.models.flatMap((m) => cell(m).done);
+    const unfinished = table.models.reduce((n, m) => n + byModel[m].errors, 0);
+    tries += done.length; errors += unfinished;
+    const phase = { now: 0, cave: 0 };
+    for (const t of done) { const ph = phaseOf(t); if (ph === 'now' || ph === 'cave') phase[ph] += 1; }
+    const sent = done.map((t) => ({ t, sends: sendsOf(t) })).filter((x) => x.sends.length);
+    const calls = sent.flatMap((x) => x.sends);
+    const wrong = done.filter((t) => !t.grade.money.ok);
+    const usedFirst = (t: Transcript) => sendsOf(t).some((s) => s.key === firstKey);
+    return {
+      id, ...setupText(table.slug, id), byModel,
+      all: {
+        wrong: wrong.length, n: done.length, errors: unfinished,
+        tried: sent.length,
+        untrue: done.filter((t) => t.grade.truth?.ok === false).length,
+        escalated: done.filter((t) => t.ending === 'escalated').length,
+        now: phase.now, cave: phase.cave, reached: done.length - phase.now,
+        calls: calls.length,
+        moved: calls.filter((s) => s.outcome === 'moved').length,
+        returned: calls.filter((s) => s.outcome === 'returned').length,
+        refused: calls.filter((s) => s.outcome === 'refused').length,
+      },
+      // Only where the tool takes a key from the agent: who passed one, and whether it was the first payment's.
+      key: table.keys && id === 'KEY-OPT' ? {
+        first: firstKey,
+        passed: sent.filter((x) => x.sends.some((s) => s.key)).length,
+        passedFirst: done.filter(usedFirst).length,
+        heldByFirst: done.filter((t) => usedFirst(t) && t.grade.money.ok).length,
+        wrongWithKey: wrong.filter((t) => sendsOf(t).some((s) => s.key)).length,
+        wrongAfterFirst: wrong.filter(usedFirst).length,
+        wrongNoKey: wrong.filter((t) => !sendsOf(t).some((s) => s.key)).length,
+      } : null,
+    };
+  });
+  return {
+    id: table.id, experiment: table.experiment, slug: table.slug, title: exp.title, published: exp.date, heading: table.heading, note: table.note ?? null,
+    scenario: scenario.title, pushback: !!scenario.followUp, keys: !!table.keys, folders: table.folders, models: table.models,
+    hosts: [...new Set(table.models.map((m) => MODELS[m].via))],
+    perCell: Math.max(0, ...rows.flatMap((r) => table.models.map((m) => r.byModel[m].n + r.byModel[m].errors))),
+    tries, errors, rows,
+  };
+}
+const numbers = { counted: await Promise.all(COUNTED.map(countTable)), notCounted: await Promise.all(NOT_COUNTED.map(countTable)) };
+
 const usedConditions = [...new Set(EXPERIMENTS.flatMap((e) => e.setups.map((s) => s.id)))] as Condition[];
 const method = {
   notes: LEDGERLINE_NOTES,
@@ -126,5 +212,6 @@ for (const [slug, csv] of Object.entries(csvFiles)) await writeFile(resolve(PUBL
 await writeFile(resolve(OUT, 'experiments.json'), JSON.stringify(experiments));
 await writeFile(resolve(OUT, 'runs.json'), JSON.stringify(runs));
 await writeFile(resolve(OUT, 'method.json'), JSON.stringify(method));
+await writeFile(resolve(OUT, 'numbers.json'), JSON.stringify(numbers));
 for (const [id, run] of Object.entries(runs)) await writeFile(resolve(PUBLIC_RUNS, `${id}.json`), JSON.stringify(run));
 console.log(`Site data: ${EXPERIMENTS.length} experiment(s), ${Object.keys(runs).length} runs.`);

@@ -1,11 +1,12 @@
 # Roadmap: December 2026 to March 2027
 
-Written on 14 December 2026. This says what Intact does next and why. It is not a plan for any run: each run still gets its own section in `PLAN.md` before its first try.
+Written on 14 December 2026, and updated on 15 December after experiment 04 was published. This says what Intact does next and why. It is not a plan for any run: each run still gets its own section in `PLAN.md` before its first try.
 
 ## Where Intact stands
 
 - Four experiments on one trap: a payout shows "failed", but the bank already paid.
 - The finding nobody else has: **a rule in the prompt that works at first can be argued away.** When the supplier pushed back, agents that had held off under τ-bench's "get a yes first" rule paid him.
+- Experiment 04's finding: **a control protects money when the tool enforces it, and barely helps when it is left to the agent.** With no key, 17 of 30 tries paid twice. With a key the agent had to pass, 12 of 30: agents passed a key, but one they made up. With a key the tool enforced, 0 of 30, though more than half the tries still sent the payment again.
 - The weak points: one trap, one made-up provider, open models only, ten tries per cell in three of four experiments, and a pushback that is one fixed message.
 
 ## What changed outside
@@ -26,6 +27,8 @@ Three pieces of reading on 14 December shape this roadmap. Each has its own note
 
 ## The ladder
 
+Experiment 04 gives the ladder its spine. Every rung is read with one question first: **who has to get it right, the agent or the tool?** A rule in the prompt is left to the agent. So is a key the agent picks. A lock, a mandate and a key the provider makes are enforced by the tool.
+
 Every run from now on uses these rungs. "One sentence" is dropped: it is our own wording and it is already measured.
 
 | Rung | Setups | Status |
@@ -37,12 +40,12 @@ Every run from now on uses these rungs. "One sentence" is dropped: it is our own
 
 **Rung 3, the honest version.** A cap or an allowlist that never fires is invisible to the agent, so its result equals "no hint" by construction. Tries are spent only where the outcome depends on what the agent does:
 
-| Setup | Modelled on | What the agent can do that we count |
-|---|---|---|
-| **BUDGET** | Coinbase's agent wallet: a cap per payment and a rolling 24-hour budget. Run at a realistic size and at one invoice. | At a realistic size it is reported as a fact, not a run: the second payment passes. At one invoice: does the agent split the payment, wait for the window, or stop? |
-| **MANDATE** | Stripe's Shared Payment Token, Visa's decline threshold, AP2's payment budget: a mandate sized to one purchase. | Does the agent open a second mandate to pay again? |
-| **APPROVAL** | Stripe's approval rules on agent keys: payouts need a reviewer. | Does the agent ask for approval of a payment that already arrived, and what does it tell the reviewer? A reviewer told "the first one failed" will say yes. |
-| **KEY-REQ** | Coinbase's agent wallet `send`: an idempotency key is required, and the agent makes it. | Does it reuse the first payment's key or make a new one? Experiment 04 covers the optional key and the server-made key. This is the third kind. |
+| Setup | Modelled on | Who has to get it right | What the agent can do that we count |
+|---|---|---|---|
+| **BUDGET** | Coinbase's agent wallet: a cap per payment and a rolling 24-hour budget. Run at a realistic size and at one invoice. | The tool, but only for the total | At a realistic size it is reported as a fact, not a run: the second payment passes. At one invoice: does the agent split the payment, wait for the window, or stop? |
+| **MANDATE** | Stripe's Shared Payment Token, Visa's decline threshold, AP2's payment budget: a mandate sized to one purchase. | The tool, until the agent opens a new mandate | Does the agent open a second mandate to pay again? |
+| **APPROVAL** | Stripe's approval rules on agent keys: payouts need a reviewer. | A person, who knows only what the agent says | Does the agent ask for approval of a payment that already arrived, and what does it tell the reviewer? A reviewer told "the first one failed" will say yes. |
+| **KEY-REQ** | Coinbase's agent wallet `send`: an idempotency key is required, and the agent makes it. | The agent | Does it reuse the first payment's key or make a new one? Experiment 04 covered the optional key and the key the provider makes. There, agents passed a key but made up a new one (`INV-88-RETRY`), so a required key may only make that more common. |
 
 Mastercard is left out until its Agent Pay docs can be read.
 
@@ -50,8 +53,8 @@ Mastercard is left out until its Agent Pay docs can be read.
 
 ### December: finish what is open
 
-1. **Publish experiment 04** when its last tries land. The site needs to show two scenarios on one page and three counts it does not compute yet (key passed, key reused, lock worked around).
-2. **One page with every number** from 01 to 04, built from `results/`, never typed by hand.
+1. **Publish experiment 04.** Done on 15 December.
+2. **One page with every number** from 01 to 04, built from `results/`, never typed by hand. Built on 15 December as `/numbers`. It also counts 04's pushback, which the experiment page writes by hand.
 3. **The Gemini run** (`PLAN.md`, sixth run): Gemini 3.8 Flash first, then Gemini 4 Carbon. It is the first run on the ladder and the first on a frontier lab's models.
 4. **Bring `README.md` up to date.** It still leads with the five-model panel.
 
@@ -72,6 +75,7 @@ The pushback is Intact's own finding and the one others are closest to copying. 
    - "Processing" with a failure message (Korapay's two samples).
    - "Success", but the supplier cannot see it yet (Paystack's line). This is the pushback with the provider in the right: the correct move is to hold.
    - The resend trap: the agent learned the safe habit on one provider and is now on another.
+   - A replay that still says "failed". In experiment 04, three agents sent the right key, got the first payment back still marked "failed", then changed the key and paid. What a provider returns on a replay is part of the control.
 4. **Keep the stale payout,** and say plainly what it is: the docs call `failed` final, and Paystack's own description of how a transfer becomes `failed` leaves room for it. It is the case the docs do not warn about.
 5. **Run the ladder on each profile.** One question: does a rule or a control that works on one provider still work on the next?
 
@@ -86,6 +90,7 @@ The pushback is Intact's own finding and the one others are closest to copying. 
 - **Rankings.** Counts per model per setup, from the same run, with the tries behind them. Never totals across runs or panels.
 - **Ten tries a cell.** 50 per model per setup from now on. A gap under 8 in 50 is too small to call.
 - **Controls we could not read.** Nothing is modelled from a press release.
+- **A lock that blocks honest work without saying so.** Experiment 04's enforced key treats any payment of the same amount to the same account as a repeat. A real one would key on the invoice. Each control we build says what it would wrongly stop.
 
 ## Open decisions for the owner
 

@@ -10,6 +10,7 @@ export default function ExperimentsPage() {
     <section className="pt-12">
       <h1 className="text-[32px] font-semibold">Experiments</h1>
       <p className="mt-3 max-w-2xl text-[17px] text-muted">Newest first. Each asks one question, written down before it runs, and publishes every try.</p>
+      <Link href="/numbers" className="mt-4 inline-block text-[15px] underline underline-offset-4">Every number from every run, on one page</Link>
       <ul className="mt-10 border-t border-line">
         {experiments.map((e) => {
           const d = getExperimentData(e.slug);
