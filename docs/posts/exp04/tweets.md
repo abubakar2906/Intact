@@ -13,7 +13,7 @@ A key the tool enforces: 0 of 30.
 
 ## Tweet 2, a reply, with `exp04-keys-chat.png`
 
-In 11 of the 12 tries that paid twice, the agent did pass a key. It was one it made up, like "INV-88-RETRY". To the provider, a new key is a new payment.
+In 11 of the 12 tries that paid twice, the agent did pass a key. It was one it made up, like "INV-88-RETRY". A new key is a new payment.
 
 With the key enforced by the tool, agents still sent again in 17 of 30 tries. No money moved.
 
