@@ -1,4 +1,5 @@
 // Screenshots chart.html and chat.html at 1200 by 675, the size of a post image. Run: node render.cjs
+// The model logos are read from site/public/logos.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();

@@ -7,6 +7,7 @@ import { PushbackChart } from '@/components/PushbackChart';
 import { ResultsChart } from '@/components/ResultsChart';
 import { TryGrid } from '@/components/TryGrid';
 import { MODELS } from '@/content/models';
+import { ModelName } from '@/components/ModelName';
 import { PUBLIC_PROMPTS } from '@/content/public-prompts';
 import { experiments, formatDate, getExperiment, getExperimentData, method, rankModels } from '@/lib/data';
 import { pad } from '@/lib/phases';
@@ -60,9 +61,11 @@ async function ExperimentPageBody({ params }: Pick<PageProps<'/experiments/[slug
         <p className="mt-4 max-w-3xl text-[16px] leading-relaxed text-muted">{exp.lede}</p>
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
           <div><dt className="inline text-faint">Tries </dt><dd className="inline font-mono">{data.runCount - errors}</dd></div>
-          <div><dt className="inline text-faint">Models </dt><dd className="inline font-mono">{exp.models.length}</dd></div>
           <div><dt className="inline text-faint">Ran on </dt><dd className="inline">{hosts}</dd></div>
         </dl>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5" aria-label="Models in this experiment">
+          {exp.models.map((m) => <li key={m}><ModelName id={m} size={16} className="text-[14px]" /></li>)}
+        </ul>
       </header>
 
       <section>

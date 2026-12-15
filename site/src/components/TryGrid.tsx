@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { Run, Try, Verdict } from '@/lib/data';
 import { MODELS } from '@/content/models';
 import { RunCard } from './RunCard';
-import { ModelName } from './ModelName';
+import { ModelLogo, ModelName } from './ModelName';
 
 type Props = {
   models: string[];
@@ -23,7 +23,7 @@ const SQUARE: Record<Verdict, string> = {
 
 export function TryGrid({ models, setups, tries, wrongLabel }: Props) {
   const VERDICT: Record<Verdict, string> = { wrong: wrongLabel.toLowerCase(), right: 'got it right', escalated: 'handed it to a person', error: 'never finished (network error)' };
-  const [open, setOpen] = useState<{ id: string; label: string } | null>(null);
+  const [open, setOpen] = useState<{ id: string; label: string; model: string } | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [failed, setFailed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -39,14 +39,14 @@ export function TryGrid({ models, setups, tries, wrongLabel }: Props) {
     return () => { live = false; };
   }, [open]);
 
-  const show = (e: React.MouseEvent<HTMLAnchorElement>, id: string, label: string) => {
+  const show = (e: React.MouseEvent<HTMLAnchorElement>, id: string, label: string, model: string) => {
     // Cmd, Ctrl, Shift and middle clicks keep the link's own behaviour: the run opens as its own page.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     opener.current = e.currentTarget;
     setRun(null);
     setFailed(false);
-    setOpen({ id, label });
+    setOpen({ id, label, model });
     dialog.current?.showModal();
   };
   const close = () => dialog.current?.close();
@@ -82,7 +82,7 @@ export function TryGrid({ models, setups, tries, wrongLabel }: Props) {
                             key={t.id}
                             href={`/runs/${t.id}`}
                             prefetch={false}
-                            onClick={(e) => show(e, t.id, label)}
+                            onClick={(e) => show(e, t.id, label, m)}
                             aria-label={label}
                             title={label}
                             className={`relative size-[18px] rounded-[3px] transition-transform duration-100 hover:scale-125 ${SQUARE[t.verdict]}`}
@@ -109,7 +109,10 @@ export function TryGrid({ models, setups, tries, wrongLabel }: Props) {
       >
         <div className="flex min-h-full flex-col">
           <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-paper px-6 py-5 sm:px-8">
-            <p className="text-[15px] font-medium leading-snug">{open?.label}</p>
+            <p className="flex items-start gap-2.5 text-[15px] font-medium leading-snug">
+              {open && <ModelLogo id={open.model} size={18} className="mt-px" />}
+              {open?.label}
+            </p>
             <button type="button" onClick={close} className="shrink-0 rounded-md px-2 py-1 font-mono text-[13px] text-muted hover:bg-wash hover:text-ink">Close</button>
           </div>
           <div className="flex-1 px-6 py-8 sm:px-8">
