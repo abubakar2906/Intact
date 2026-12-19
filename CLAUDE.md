@@ -70,10 +70,12 @@ With three models, experiment 01: no hint 10/30, note in the docs 4/30, one sent
 Live at https://intact-bench.vercel.app. **Simplified on 13 December 2026** to plain benchmark pages, at the owner's request: readable results first, no design flourishes, no platform section.
 
 - **Look:** one font family (Geist, Geist Mono for numbers), plain light and dark that follow the device until someone picks one (saved under `intact-theme`, applied before first paint by `layout.tsx`). Sentence case, no uppercase labels. Red means money paid twice, nothing else.
-- **Pages:** home (a hero that says what Intact does in four steps, then each experiment's key result as a chart), the experiments list, one page per experiment, every number (`/numbers`), the method, and one page per try.
+- **Pages:** home (a hero that says what Intact does in four steps, then each experiment's key result as a chart), the experiments list, one page per experiment, every number (`/numbers`), the method, and one page per try (`/runs/<id>`, built 19 December: `app/runs/[id]/page.tsx`, one static page for each of the 820 counted tries).
+- **A folder named `runs` in the site:** the root `.gitignore` ignores only the top-level `/runs/`. Tailwind skips files git ignores, so when it ignored every `runs/` folder the try page was built with no styles and could not be committed.
 - **Every number** (`/numbers`, built 15 December): one table per run and scenario, listed in `content/numbers.ts` and counted by `build-data.ts` into `numbers.json`. It counts things the experiment pages leave out: 04's pushback, 03's pushback, how often agents tried to pay again, and the tries that are published but not counted. A table never adds one run to another.
 - **Each experiment** has a `title` in `content/experiments.ts`: a plain heading that says what it tested.
 - **Charts:** `ResultsChart` (a panel per setup: the total, then a bar per model with its count) and `PushbackChart` (each setup's tries split into paid straight away, gave in after the pushback, never paid twice). `TryGrid` opens any try.
+- **Model logos:** `ModelName` and `ModelLogo` show a model's logo wherever a model is named: the charts, the try grid and drawer, the experiments list, each experiment's header, the try page and the numbers tables.
 - **Logo mark:** a rounded square with a slot cut in it (`.intact-mark`), in the header.
 - **Data:** `scripts/build-data.ts` counts everything, including `phases` for scenarios with a follow-up message. Pages never write a number by hand.
 - **Not on the site for now:** the platform. Keep it out until the owner says otherwise.

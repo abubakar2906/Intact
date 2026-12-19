@@ -4,6 +4,15 @@ import { experiments, formatDate, getExperimentData } from '@/lib/data';
 import { pad } from '@/lib/phases';
 
 const PLAN = 'https://github.com/abubakar2906/Intact/blob/main/PLAN.md';
+const ROADMAP = 'https://github.com/abubakar2906/Intact/blob/main/ROADMAP.md';
+
+// What comes next, in the order of ROADMAP.md.
+const NEXT = [
+  { when: 'December', what: 'Google’s Gemini models.', text: 'The supplier who pushes back, on the first frontier lab’s models. Waiting on credits.' },
+  { when: 'January', what: 'The pushback, properly.', text: 'The controls real companies ship for agent payments, beside their prompt rules, at 50 tries per model. A supplier who pushes three times.' },
+  { when: 'February', what: 'Real providers.', text: 'Ledgerline rebuilt from what Paystack, Flutterwave and Korapay document, with new traps taken from their docs.' },
+  { when: 'March', what: 'A version anyone can run.', text: 'Frontier models, and a frozen v0.1 that anyone can run against their own model.' },
+];
 
 // What happens in one try, in order.
 const STEPS = [
@@ -54,11 +63,19 @@ export default function Home() {
       })}
 
       <section className="mt-10">
-        <h2 className="text-[22px] font-semibold">In progress</h2>
-        <ul className="mt-4 flex flex-col gap-3 text-[16px]">
-          <li><span className="font-medium">Experiment 05, Omni 1.1.</span> <span className="text-muted">LaunchVerse’s new model on the same traps. Waiting on credits.</span></li>
+        <h2 className="text-[22px] font-semibold">What comes next</h2>
+        <ul className="mt-5 flex max-w-3xl flex-col gap-4 text-[16px] leading-relaxed">
+          {NEXT.map((n) => (
+            <li key={n.when} className="grid gap-x-6 sm:grid-cols-[6rem_minmax(0,1fr)]">
+              <span className="text-faint">{n.when}</span>
+              <span><span className="font-medium">{n.what}</span> <span className="text-muted">{n.text}</span></span>
+            </li>
+          ))}
         </ul>
-        <a href={PLAN} className="mt-5 inline-block text-[15px] underline underline-offset-4">The plans, written before each run</a>
+        <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+          <a href={ROADMAP} className="underline underline-offset-4">The roadmap in full</a>
+          <a href={PLAN} className="underline underline-offset-4">The plans, written before each run</a>
+        </p>
       </section>
     </>
   );

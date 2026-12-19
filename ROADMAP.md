@@ -1,6 +1,6 @@
 # Roadmap: December 2026 to March 2027
 
-Written on 14 December 2026, and updated on 15 December after experiment 04 was published. This says what Intact does next and why. It is not a plan for any run: each run still gets its own section in `PLAN.md` before its first try.
+Written on 14 December 2026, updated on 15 December after experiment 04 was published, and on 19 December. This says what Intact does next and why. It is not a plan for any run: each run still gets its own section in `PLAN.md` before its first try.
 
 ## Where Intact stands
 
@@ -56,7 +56,8 @@ Mastercard is left out until its Agent Pay docs can be read.
 1. **Publish experiment 04.** Done on 15 December.
 2. **One page with every number** from 01 to 04, built from `results/`, never typed by hand. Built on 15 December as `/numbers`. It also counts 04's pushback, which the experiment page writes by hand.
 3. **The Gemini run** (`PLAN.md`, sixth run): Gemini 3.8 Flash first, then Gemini 4 Carbon. It is the first run on the ladder and the first on a frontier lab's models.
-4. **Bring `README.md` up to date.** It still leads with the five-model panel.
+4. **Bring `README.md` up to date.** Done on 19 December. It now leads with the four experiments on the current panels and links here.
+5. **Give every try its own page.** Done on 19 December. The site said each try had a page, and the try drawer linked to one, but the address was a 404. The page was never merged, and the folder name `runs` was caught by `.gitignore`. All 820 counted tries now have a page at `/runs/<id>`.
 
 ### January: the pushback, properly
 
